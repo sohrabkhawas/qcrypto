@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import PageHero from '@/components/PageHero';
 import CompassRose from '@/components/CompassRose';
-import { HOW_HERO, RISK_LEVELS, TOOLS, MOVE_STEPS, NEVER_DO, ROMAN } from '@/lib/codexContent';
+import TeamsForm from '@/components/TeamsForm';
+import { HOW_HERO, RISK_LEVELS, TOOLS, MOVE_STEPS, NEVER_DO, ROMAN, TEAMS_BADGE, TEAMS_LEAD, TEAMS_FEATURES, TEAMS_PROCESS } from '@/lib/codexContent';
 import styles from '@/components/Codex.module.css';
 
 export const metadata: Metadata = { title: 'How it works', description: 'How qrypto shows which wallets are exposed to quantum and AI-driven attacks, and helps you move to safety.' };
@@ -13,7 +14,15 @@ export default function HowItWorks() {
     <>
       <PageHero {...HOW_HERO} meta={<span className={`${styles.tag} ${styles.soon}`}>PRE-LAUNCH &middot; TOOLS COMING SOON</span>} />
 
-      <section className={styles.chap}><div className={styles.wrap}>
+      <nav className={`${styles.wrap} ${styles.pageNav}`} aria-label="On this page">
+        <a href="#lock">The lock</a>
+        <a href="#threats">Two threats</a>
+        <a href="#tools">The four tools</a>
+        <a href="#move">Step by step</a>
+        <a href="#for-teams" className={styles.pageNavTeams}>For funds and exchanges</a>
+      </nav>
+
+      <section className={styles.chap} id="lock"><div className={styles.wrap}>
         <div className={styles.chHd}>
           <div className={styles.num}>I</div>
           <div>
@@ -33,7 +42,7 @@ export default function HowItWorks() {
         <p className={styles.note}>The blockchain is public and permanent. Exposed keys are not something an attacker has to steal: they are already written down for anyone to read.</p>
       </div></section>
 
-      <section className={`${styles.chap} ${styles.alt}`}><div className={styles.wrap}>
+      <section className={`${styles.chap} ${styles.alt}`} id="threats"><div className={styles.wrap}>
         <div className={styles.chHd}>
           <div className={styles.num}>II</div>
           <div>
@@ -57,7 +66,7 @@ export default function HowItWorks() {
               <h3>Attacks at machine speed</h3>
               <p>AI can read the whole ledger, list every exposed wallet and act in seconds. When a weakness appears, there will be no time to react by hand. qrypto watches for AI-driven attack patterns as well as quantum ones.</p>
             </div>
-            <p className={styles.note}>See the <a href="/news">news timeline</a> for what happened in December 2026, when AI-found weaknesses in some internet cryptography and a US security warning put this risk in the headlines.</p>
+            <p className={styles.note}>See the <a href="/intel">Intel feed</a> for what happened in December 2026, when AI-found weaknesses in some internet cryptography and a US security warning put this risk in the headlines.</p>
           </div>
         </div>
       </div></section>
@@ -85,7 +94,7 @@ export default function HowItWorks() {
         </div>
       </div></section>
 
-      <section className={`${styles.chap} ${styles.alt}`}><div className={styles.wrap}>
+      <section className={`${styles.chap} ${styles.alt}`} id="move"><div className={styles.wrap}>
         <div className={styles.twin}>
           <div>
             <div className={styles.chHd}>
@@ -111,9 +120,29 @@ export default function HowItWorks() {
         </div>
       </div></section>
 
+      <section className={styles.chap} id="for-teams"><div className={styles.wrap}>
+        <div className={styles.teamsBox}>
+          <span className={styles.teamsBadge}>{TEAMS_BADGE}</span>
+          <div className={styles.twin}>
+            <div>
+              <div className={styles.chHd} style={{ marginBottom: 20 }}>
+                <div className={styles.num}>V</div>
+                <div><h2>For funds and exchanges</h2></div>
+              </div>
+              <p className={styles.note} style={{ margin: '0 0 18px' }}>{TEAMS_LEAD}</p>
+              <div className={styles.teamsGrid} style={{ marginTop: 0 }}>
+                {TEAMS_FEATURES.map((f) => <div key={f}>{f}</div>)}
+              </div>
+              <p className={styles.note}>How we work with you: {TEAMS_PROCESS.map((p, i) => <span key={p}><b>{p}</b>{i < TEAMS_PROCESS.length - 1 ? ' → ' : ''}</span>)}</p>
+            </div>
+            <TeamsForm />
+          </div>
+        </div>
+      </div></section>
+
       <section className={styles.chap}><div className={styles.wrap}>
         <div className={styles.chHd}>
-          <div className={styles.num}>V</div>
+          <div className={styles.num}>VI</div>
           <div>
             <h2>What qrypto will never do</h2>
             <p>Security scams spike whenever there is fear in the market. If anyone claiming to be qrypto asks for any of these, it is not us.</p>

@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   env: {
     CF_SHEETS_BASEURL: process.env.CF_SHEETS_BASEURL
   },
+  async redirects() {
+    return [
+      { source: '/news', destination: '/intel?tab=news', permanent: true },
+      { source: '/experts', destination: '/intel?tab=expert', permanent: true }
+    ];
+  },
   async headers() {
     return [
       {

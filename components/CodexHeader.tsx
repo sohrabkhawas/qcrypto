@@ -9,8 +9,7 @@ import styles from './Codex.module.css';
 const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/news', label: 'Intel' },
-  { href: '/experts', label: 'Expert views' },
+  { href: '/intel', label: 'Intel' },
   { href: '/soon/check', label: 'Wallet check' },
   { href: '/privacy', label: 'Privacy policy' }
 ];

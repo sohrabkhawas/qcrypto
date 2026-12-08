@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
 import PageHero from '@/components/PageHero';
-import NewsTimeline from '@/components/NewsTimeline';
-import { NEWS_HERO, NEWS, NEWS_UPDATED } from '@/lib/codexContent';
+import IntelFeed from '@/components/IntelFeed';
+import { INTEL_HERO, NEWS, EXPERT_VIEWS, NEWS_UPDATED } from '@/lib/codexContent';
 import styles from '@/components/Codex.module.css';
 
-export const metadata: Metadata = { title: 'News', description: 'Quantum and AI threats to crypto security, in order, with every item linked to its original report.' };
+export const metadata: Metadata = { title: 'Intel', description: 'Quantum and AI news and expert views on crypto security, in one dated feed.' };
 
-export default function NewsPage() {
+export default function IntelPage() {
   return (
     <>
-      <PageHero {...NEWS_HERO} meta={<><span className={styles.mono}>UPDATED {NEWS_UPDATED.toUpperCase()}</span><span className={styles.mono}>{NEWS.length} ITEMS</span></>} />
+      <PageHero {...INTEL_HERO} meta={<><span className={styles.mono}>UPDATED {NEWS_UPDATED.toUpperCase()}</span><span className={styles.mono}>{NEWS.length + EXPERT_VIEWS.length} ITEMS</span></>} />
       <section className={styles.chap}><div className={`${styles.wrap} ${styles.layout}`}>
         <div>
-          <NewsTimeline />
-          <p className={styles.disc}>Summaries are written by qrypto from the linked reports. Follow each link for the full story.</p>
+          <IntelFeed />
+          <p className={styles.disc}>News summaries are written by qrypto from the linked reports. Expert views are quoted from public statements; none of these people or organisations is affiliated with qrypto or endorses it.</p>
         </div>
         <aside className={styles.side}>
           <div className={styles.panel}>

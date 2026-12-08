@@ -44,16 +44,23 @@ export const NEVER_DO: [string, string][] = [
   ['Ask you to send funds', 'Not "for safekeeping", not for "verification", not ever.']
 ];
 
+/* ---------- For funds and exchanges (merged into How it works) ---------- */
+
+export const TEAMS_BADGE = 'Merged in from the "For teams" page';
+export const TEAMS_LEAD = 'Built on the same engine as the four public tools, with the controls and reporting teams need.';
+export const TEAMS_FEATURES: string[] = ['Portfolio exposure', 'Deposit-address scoring API', 'Canary feeds', 'Panic Button SDK', 'Chain readiness ratings', 'Advisory'];
+export const TEAMS_PROCESS: string[] = ['Exposure review', 'Plan', 'Report'];
+
 /* ---------- News (sourced; summaries are qrypto's own words) ---------- */
 
 export type NewsCat = 'Bitcoin' | 'Ethereum' | 'AI' | 'Policy' | 'Industry';
 export type NewsItem = { date: string; cat: NewsCat; title: string; body: string; src: string; url: string };
 
-export const NEWS_HERO: Hero = {
+export const INTEL_HERO: Hero = {
   seed: 23,
-  kick: 'II · NEWS',
+  kick: 'II · INTEL',
   title: 'Quantum and AI risk, <em>in order</em>',
-  lead: 'A dated record of what is happening to crypto security, written in plain words. Every item links to its original report.',
+  lead: 'What is happening, and what the people building crypto say about it — one dated feed instead of two pages. Every item links to its original report.',
   img: 'telescope',
   alt: 'An astronomer at a brass telescope in a domed observatory at night',
   cap: 'THE OBSERVATORY · SCENE V'
@@ -83,16 +90,6 @@ export const NEWS_UPDATED = '8 Dec 2026';
 export type ViewKind = 'Act now' | 'Calm, but acting' | 'Institution';
 export type ExpertQuote = { name: string; role: string; date: string; view: ViewKind; quote: string; para: string; src: string; url: string };
 
-export const EXPERTS_HERO: Hero = {
-  seed: 41,
-  kick: 'III · EXPERT VIEWS',
-  title: 'What the people building crypto <em>say</em>',
-  lead: 'Founders, developers and institutions disagree on how soon the quantum risk arrives. Almost all of them agree on one thing: start preparing now.',
-  img: 'study',
-  alt: 'An old master answering a young apprentice’s questions in a study at dawn',
-  cap: 'THE STUDY · SCENE XII'
-};
-
 export const EXPERT_VIEWS: ExpertQuote[] = [
   { name: 'Brian Armstrong', role: 'Co-founder and CEO, Coinbase', date: '3 Dec 2026', view: 'Calm, but acting', quote: 'there is no immediate threat and Coinbase and cryptocurrency are safe', para: 'He still called a company-wide "Code Red" to speed up post-quantum protections.', src: 'Bitcoin Magazine', url: 'https://bitcoinmagazine.com/news/coinbase-armstrong-code-red-quantum' },
   { name: 'Michael Saylor', role: 'Executive chair, Strategy', date: 'Dec 2026', view: 'Calm, but acting', quote: 'When a hurricane is far offshore, the rational response is to prepare, not evacuate.', para: 'Supports quantum-resistant options for bitcoin; opposes freezing anyone’s coins.', src: 'The Motley Fool', url: 'https://www.fool.com/investing/2026/12/07/billionaire-michael-saylor-just-pushed-back-on-concerns-that-quantum-computing-or-artificial-intelligence-could-break-bitcoin-s-cryptography/' },
@@ -111,7 +108,7 @@ export const EXPERT_VIEW_KINDS: ('All' | ViewKind)[] = ['All', 'Act now', 'Calm,
 
 export const PRIVACY_HERO: Hero = {
   seed: 59,
-  kick: 'IV · PRIVACY',
+  kick: 'III · PRIVACY',
   title: 'Privacy, <em>plainly</em>',
   lead: 'We collect as little as we can, never ask for keys, and never sell what we hold. Here is the detail.',
   img: 'lattice',

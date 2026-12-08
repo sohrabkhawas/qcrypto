@@ -334,7 +334,7 @@ export default function Film() {
             return <li key={c}><a href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(i); }}>{c[0] + c.slice(1).toLowerCase()}<span>CH. {k + 1}</span></a></li>;
           })}
           <li className={`${styles.navGrp} ${styles.mono}`}>PAGES</li>
-          {[['How it works', '/how-it-works'], ['Intel', '/news'], ['Expert views', '/experts'], ['Wallet check', '/soon/check'], ['Privacy policy', '/privacy']].map(([label, href]) => (
+          {[['How it works', '/how-it-works'], ['Intel', '/intel'], ['Wallet check', '/soon/check'], ['Privacy policy', '/privacy']].map(([label, href]) => (
             <li key={href}><Link href={href} onClick={() => setNavOpen(false)}>{label}<span>&#8599;</span></Link></li>
           ))}
         </ol>
@@ -412,8 +412,7 @@ export default function Film() {
                 <footer className={styles.foot}>
                   <nav>
                     <Link href="/how-it-works">How it works</Link>
-                    <Link href="/news">News</Link>
-                    <Link href="/experts">Expert views</Link>
+                    <Link href="/intel">Intel</Link>
                     <a href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(11); }}>Questions</a>
                     <Link href="/privacy">Privacy</Link>
                   </nav>

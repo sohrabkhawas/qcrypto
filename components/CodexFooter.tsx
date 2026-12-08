@@ -17,13 +17,13 @@ export default function CodexFooter() {
             <h4>PRODUCT</h4>
             <Link href="/how-it-works">How it works</Link>
             <Link href="/how-it-works#tools">The four tools</Link>
+            <Link href="/how-it-works#for-teams">For funds and exchanges</Link>
             <Link href="/#join">Waitlist</Link>
             <Link href="/">The film</Link>
           </div>
           <div>
             <h4>READING ROOM</h4>
-            <Link href="/news">News</Link>
-            <Link href="/experts">Expert views</Link>
+            <Link href="/intel">Intel</Link>
           </div>
           <div>
             <h4>LEGAL</h4>

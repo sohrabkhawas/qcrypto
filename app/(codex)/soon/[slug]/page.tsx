@@ -35,7 +35,7 @@ export default async function Soon({ params }: Props) {
       <div className={styles.orn} aria-hidden="true" style={{ justifyContent: 'flex-start', paddingLeft: 0 }} />
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link className={styles.cta} href="/#join"><b>GET NOTIFIED</b><i>&rarr;</i></Link>
-        {slug === 'scores' ? <Link className={styles.tag} href="/news">Read the news</Link> : <Link className={styles.tag} href="/">Back to the film</Link>}
+        {slug === 'scores' ? <Link className={styles.tag} href="/intel">Read the Intel feed</Link> : <Link className={styles.tag} href="/">Back to the film</Link>}
       </div>
     </div></section>
   );
