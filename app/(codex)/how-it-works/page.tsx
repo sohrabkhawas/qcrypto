@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PageHero from '@/components/PageHero';
 import CompassRose from '@/components/CompassRose';
 import TeamsForm from '@/components/TeamsForm';
@@ -85,7 +86,11 @@ export default function HowItWorks() {
               <div className={styles.ar}><img src={`/film/img/${t.img}.webp`} alt={t.alt} loading="lazy" /></div>
               <div>
                 <span className={styles.rn}>{ROMAN[i]}</span>{' '}
-                <span className={`${styles.tag} ${styles.soon}`}>COMING SOON</span>
+                {t.img === 'lens' ? (
+                  <Link className={styles.tag} href="/check">LIVE &middot; TRY IT</Link>
+                ) : (
+                  <span className={`${styles.tag} ${styles.soon}`}>COMING SOON</span>
+                )}
                 <h3>{t.title}</h3>
                 <p>{t.body}</p>
               </div>

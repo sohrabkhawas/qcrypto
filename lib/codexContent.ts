@@ -58,12 +58,22 @@ export type NewsItem = { date: string; cat: NewsCat; title: string; body: string
 
 export const INTEL_HERO: Hero = {
   seed: 23,
-  kick: 'II · INTEL',
+  kick: 'III · INTEL',
   title: 'Quantum and AI risk, <em>in order</em>',
   lead: 'What is happening, and what the people building crypto say about it — one dated feed instead of two pages. Every item links to its original report.',
   img: 'telescope',
   alt: 'An astronomer at a brass telescope in a domed observatory at night',
   cap: 'THE OBSERVATORY · SCENE V'
+};
+
+export const WALLET_CHECK_HERO: Hero = {
+  seed: 41,
+  kick: 'II · WALLET CHECK',
+  title: 'Is your wallet <em>exposed</em>?',
+  lead: 'Scan a wallet you hold for quantum exposure and known threats, or check an address before you pay it. Each flag comes with a plain explanation of why it matters and what to do next.',
+  img: 'lens',
+  alt: 'A scholar’s hand holding a brass magnifying lens over coin purses',
+  cap: 'THE LENS · FROM SCENE VI'
 };
 
 export const NEWS: NewsItem[] = [
@@ -108,7 +118,7 @@ export const EXPERT_VIEW_KINDS: ('All' | ViewKind)[] = ['All', 'Act now', 'Calm,
 
 export const PRIVACY_HERO: Hero = {
   seed: 59,
-  kick: 'III · PRIVACY',
+  kick: 'IV · PRIVACY',
   title: 'Privacy, <em>plainly</em>',
   lead: 'We collect as little as we can, never ask for keys, and never sell what we hold. Here is the detail.',
   img: 'lattice',
@@ -118,7 +128,7 @@ export const PRIVACY_HERO: Hero = {
 
 export const PRIVACY_SECTIONS: [string, string][] = [
   ['Who we are', 'qrypto (qrypto.network) is building tools that show crypto holders their exposure to quantum and AI-driven attacks. Before launch, this site only runs a waitlist.'],
-  ['What we collect', '<ul><li><b>Waitlist:</b> your email address and the type of holder you say you are.</li><li><b>Site visits:</b> the basic technical records any web host keeps, such as IP address and browser type, for security and reliability.</li><li><b>Wallet check (when it launches):</b> the public wallet addresses you choose to paste. These are public on the blockchain already.</li></ul>We will never ask for a private key, seed phrase or password, and the wallet check never asks you to connect a wallet or sign anything.'],
+  ['What we collect', '<ul><li><b>Waitlist:</b> your email address and the type of holder you say you are.</li><li><b>Site visits:</b> the basic technical records any web host keeps, such as IP address and browser type, for security and reliability.</li><li><b>Wallet check:</b> the public wallet addresses you choose to paste. These are public on the blockchain already. Checking a payment address sends it to a threat-intelligence provider; scanning your own wallet also sends it to public blockchain explorers, to look up its transaction history and balance. No private key, seed phrase or password is ever requested or sent.</li></ul>The wallet check never asks you to connect a wallet or sign anything.'],
   ['How we use it', 'To send you launch news and early-access invitations you asked for, to keep the site secure, and, once tools launch, to show you results for the addresses you check. We do not sell personal information, and we do not use it for advertising.'],
   ['Who we share it with', 'Only service providers that help run the site, such as our hosting and email providers, under contracts that limit what they may do with it. We share information with authorities only when the law requires it.'],
   ['How long we keep it', 'Waitlist details are kept until you unsubscribe or ask us to delete them. Technical records are kept for a short period for security, then deleted.'],

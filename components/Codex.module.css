@@ -142,6 +142,28 @@
 .teamsForm input, .teamsForm select { font: 15px Inter, sans-serif; color: var(--cx-ink); background: var(--cx-bg); border: 1px solid var(--cx-line); border-radius: 8px; padding: 0 12px; height: 44px; }
 .teamsForm button { height: 46px; border: 0; border-radius: 8px; background: var(--cx-co); color: #fff; font: 600 15px Inter, sans-serif; cursor: pointer; }
 .teamsMsg { min-height: 1.4em; font-size: 13px; color: var(--cx-dim); margin: 0; }
+.walletResult { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.walletVerdict { border-radius: 12px; padding: 18px 20px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 10%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.walletVerdict > span.mono { font-size: 13px; word-break: break-all; }
+.walletVerdict p { margin: 0; color: var(--cx-ink); font-size: 15px; line-height: 1.5; }
+.walletCaveat { color: var(--cx-dim) !important; font-size: 13px !important; }
+.walletFlags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.walletFlag { border: 1px solid var(--cx-line); border-left: 3px solid #ff6b5b; border-radius: 10px; padding: 16px 18px; background: #ffffff05; }
+.walletFlag h3 { margin: 0 0 8px; font: 600 16px "Inter Tight", sans-serif; color: #fff; }
+.walletFlag p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: #d7d5ce; }
+.walletFlag p b { color: #f2d9a6; }
+
+.loader { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.loaderRing { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--cx-line); border-top-color: var(--cx-gold); flex: none; animation: loaderSpin 0.8s linear infinite; }
+@keyframes loaderSpin { to { transform: rotate(360deg); } }
+.loaderMsg { font-size: 13px; color: var(--cx-dim); }
+
+.sourceNote { position: relative; display: inline-flex; vertical-align: middle; margin-left: 2px; }
+.sourceIcon { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--cx-line); background: transparent; color: var(--cx-dim); font: italic 600 11px "Inter Tight", serif; cursor: help; display: grid; place-items: center; padding: 0; }
+.sourceIcon:hover, .sourceIcon:focus-visible { color: var(--cx-gold); border-color: var(--cx-gold); }
+.sourceTip { position: absolute; left: 50%; top: calc(100% + 10px); transform: translate(-50%, -4px); width: min(320px, 80vw); background: #14161c; border: 1px solid var(--cx-line); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: var(--cx-dim); box-shadow: 0 12px 30px -10px #000; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease; z-index: 5; }
+.sourceNote:hover .sourceTip, .sourceNote:focus-within .sourceTip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
 @media (max-width: 900px) { .teamsGrid { grid-template-columns: 1fr; } }
 @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .qs { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .tl::before { left: 6px; } .tl li { grid-template-columns: 1fr; gap: 4px; padding-left: 28px; } .tl time { text-align: left; } .it::before { left: -27px; top: -20px; } }

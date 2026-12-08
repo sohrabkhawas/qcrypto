@@ -5,7 +5,7 @@ import { TOOLS } from '@/lib/codexContent';
 import styles from '@/components/Codex.module.css';
 
 const SOON: Record<string, { title: string; body: string }> = Object.fromEntries(
-  [['check', 'lens'], ['warning', 'canary'], ['protect', 'coins'], ['scores', 'starchart']].map(([slug, img]) => {
+  [['warning', 'canary'], ['protect', 'coins'], ['scores', 'starchart']].map(([slug, img]) => {
     const t = TOOLS.find((x) => x.img === img)!;
     return [slug, { title: t.title, body: t.body }];
   })

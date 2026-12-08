@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/news', destination: '/intel?tab=news', permanent: true },
-      { source: '/experts', destination: '/intel?tab=expert', permanent: true }
+      { source: '/experts', destination: '/intel?tab=expert', permanent: true },
+      { source: '/soon/check', destination: '/check', permanent: true }
     ];
   },
   async headers() {
