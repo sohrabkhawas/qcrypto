@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CHAINS, getChain, getChainByGoPlusId, describeChainMismatch } from '@/lib/chains';
 import { CHAIN_OPTIONS, evaluateFlags, type AddressSecurityResult, type RiskFlag } from '@/lib/walletRisk';
-import type { QuantumLevel, QuantumResult } from '@/lib/quantum';
+import { remediationFor, type QuantumLevel, type QuantumResult } from '@/lib/quantum';
 import styles from './Codex.module.css';
 
 type Mode = 'scan' | 'pay';
@@ -136,7 +136,7 @@ export default function WalletCheck() {
         </label>
         {mode === 'scan' && (
           <label style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, fontSize: 13 }}>
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ height: 'auto', marginTop: 2 }} />
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 18, height: 18, flex: 'none', accentColor: 'var(--cx-gold)', cursor: 'pointer', marginTop: 1 }} />
             <span>I understand this sends the address to public blockchain explorers and a threat-intelligence lookup to check it.</span>
           </label>
         )}
@@ -151,8 +151,12 @@ export default function WalletCheck() {
 
           {mode === 'scan' && quantum && (
             <div className={`${styles.walletVerdict} ${styles[QUANTUM_CLASS[quantum.level]]}`}>
+              <p className={styles.walletSectionLabel}>Quantum exposure check</p>
               <p><b>{quantum.headline}</b></p>
               <p>{quantum.detail}</p>
+              {remediationFor(quantum.level) && (
+                <p><b>What to do:</b> {remediationFor(quantum.level)}</p>
+              )}
               {quantum.balance && (
                 <p className={styles.walletCaveat}>
                   Balance: {quantum.balance}{quantum.balanceUsd ? ` (≈ ${quantum.balanceUsd})` : ''}{quantum.source ? ` · via ${quantum.source}` : ''}
@@ -167,14 +171,16 @@ export default function WalletCheck() {
 
           {threatSupported && threatHits.length === 0 && (
             <div className={`${styles.walletVerdict} ${styles.rOk}`}>
+              <p className={styles.walletSectionLabel}>Scam &amp; sanctions check</p>
               <p>No threat flags found{mode === 'scan' ? ' for this address' : ''}. Nothing on record ties it to scams, theft, laundering or sanctions.</p>
-              <p className={styles.walletCaveat}>This is not a guarantee of safety — it means nothing bad is on record yet. Always verify large or unfamiliar payments through a second channel.</p>
+              <p className={styles.walletCaveat}>This is a separate check from quantum exposure above — it only looks at known scam, theft and sanctions lists, not whether the key itself is exposed. Not a guarantee of safety, and always verify large or unfamiliar payments through a second channel.</p>
             </div>
           )}
 
           {threatHits.length > 0 && (
             <>
               <div className={`${styles.walletVerdict} ${styles.rHi}`}>
+                <p className={styles.walletSectionLabel}>Scam &amp; sanctions check</p>
                 <p>{threatHits.length} threat flag{threatHits.length === 1 ? '' : 's'} found. Do not send funds to this address until you understand why below.</p>
               </div>
               <ul className={styles.walletFlags}>

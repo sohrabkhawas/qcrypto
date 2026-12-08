@@ -41,6 +41,13 @@
 .arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, #0b0d11aa); }
 .rings { position: absolute; inset: -18% -22%; width: 144%; height: 136%; z-index: -1; opacity: 0.6; }
 .niche figcaption { margin-top: 20px; text-align: center; }
+.hgridTop { align-items: start; }
+.checkHeroWrap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(28px, 4vw, 40px); padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(52px, 7vw, 88px); }
+.checkHeroIntro { max-width: 60ch; }
+.checkHeroIntro .kick { justify-content: center; }
+.checkHeroIntro .lead { margin-left: auto; margin-right: auto; }
+.checkHeroIntro .meta { justify-content: center; }
+.checkHeroForm { width: 100%; max-width: 720px; text-align: left; }
 @media (max-width: 820px) { .hgrid { grid-template-columns: 1fr; } .niche { width: min(300px, 80%); } }
 
 /* ---------- chapters, ornaments, shared blocks ---------- */
@@ -147,6 +154,7 @@
 .walletVerdict > span.mono { font-size: 13px; word-break: break-all; }
 .walletVerdict p { margin: 0; color: var(--cx-ink); font-size: 15px; line-height: 1.5; }
 .walletCaveat { color: var(--cx-dim) !important; font-size: 13px !important; }
+.walletSectionLabel { font: italic 600 11px "Inter Tight", serif !important; text-transform: uppercase; letter-spacing: 0.06em; color: currentColor !important; opacity: 0.75; margin-bottom: 2px !important; }
 .walletFlags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .walletFlag { border: 1px solid var(--cx-line); border-left: 3px solid #ff6b5b; border-radius: 10px; padding: 16px 18px; background: #ffffff05; }
 .walletFlag h3 { margin: 0 0 8px; font: 600 16px "Inter Tight", sans-serif; color: #fff; }
