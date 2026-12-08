@@ -70,7 +70,7 @@ export const WALLET_CHECK_HERO: Hero = {
   seed: 41,
   kick: 'II · WALLET CHECK',
   title: 'Is your wallet <em>exposed</em>?',
-  lead: 'Scan a wallet you hold for quantum exposure and known threats, or check an address before you pay it. Each flag comes with a plain explanation of why it matters and what to do next.',
+  lead: 'Scan a wallet for quantum exposure, or check an address before you pay it. Plain answers, no jargon.',
   img: 'lens',
   alt: 'A scholar’s hand holding a brass magnifying lens over coin purses',
   cap: 'THE LENS · FROM SCENE VI'

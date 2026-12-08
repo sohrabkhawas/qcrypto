@@ -177,3 +177,19 @@ export async function scanQuantumExposure(address: string, chain: ChainConfig): 
   const cacheKey = chain.family === 'evm' ? `quantum:${chain.id}:${address.toLowerCase()}` : `quantum:${chain.id}:${address}`;
   return cached(cacheKey, 60_000, () => runScan(address, chain));
 }
+
+/* What to actually do about a given exposure level. Shown under every quantum
+   result so a flag is never left without next steps, same as threat flags. */
+const REMEDIATION: Record<QuantumLevel, string | null> = {
+  high: 'Move any funds here to a brand-new address from a wallet you control, as soon as you can — don’t wait for a quantum computer to exist, since once a key is exposed it stays exposed forever. Never send funds back to this address afterward.',
+  'at-risk': 'Move any funds here to a brand-new address from a wallet you control, as soon as you can. Once this key is exposed on-chain it stays exposed forever, so treat moving it as the real fix, not just a precaution.',
+  watch: 'If you control this address, finish moving funds out to a fresh address you haven’t used before, and avoid sending anything further to this one.',
+  'exposed-empty': 'This address’s key is already exposed, so don’t deposit into it again — use a brand-new address for anything going forward.',
+  safe: 'Keep using it to receive funds, but when you do spend from it, move any leftover balance to a new address afterward instead of reusing this one.',
+  'needs-checking': 'We couldn’t fully confirm this address’s history. If it holds meaningful funds, moving them to a fresh address you control is a safe precaution either way.',
+  unsupported: null
+};
+
+export function remediationFor(level: QuantumLevel): string | null {
+  return REMEDIATION[level];
+}
