@@ -305,15 +305,11 @@ export default function Film() {
     <div className={styles.root}>
       <div className={styles.ui}>
         <div className={styles.top}>
-          <a className={styles.brand} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(0); }} aria-label="qrypto, back to start"><BlockQ size={26} />qrypto</a>
+          <a className={styles.brand} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(0); }} aria-label="qrypto, back to start"><BlockQ size={26} /><span className={styles.brandText}>qrypto</span></a>
           <div className={styles.right}>
-            <nav className={styles.pnav} aria-label="Pages">
-              <Link href="/how-it-works">How it works</Link>
-              <Link href="/news">News</Link>
-              <Link href="/experts">Expert views</Link>
-            </nav>
+            <Link className={styles.wallet} href="/soon/check">Wallet check</Link>
             <a className={styles.cta} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current('last'); }}><b>JOIN THE WAITLIST</b><i>&rarr;</i></a>
-            <button className={styles.menu} aria-label="Open chapters" onClick={() => setNavOpen(true)}>
+            <button className={styles.menu} aria-label="Open menu" onClick={() => setNavOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="5" height="5" /><rect x="9" width="5" height="5" /><rect y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
             </button>
           </div>
@@ -330,15 +326,15 @@ export default function Film() {
         <div className={`${styles.hud} ${styles.load} ${styles.mono}`} ref={loadRef} />
       </div>
 
-      <nav className={`${styles.sheetNav} ${navOpen ? styles.sheetNavOn : ''}`} aria-label="Chapters">
-        <button className={`${styles.menu} ${styles.navClose}`} aria-label="Close chapters" onClick={() => setNavOpen(false)}>&#10005;</button>
+      <nav className={`${styles.sheetNav} ${navOpen ? styles.sheetNavOn : ''}`} aria-label="Menu">
+        <button className={`${styles.menu} ${styles.navClose}`} aria-label="Close menu" onClick={() => setNavOpen(false)}>&#10005;</button>
         <ol className={styles.navList}>
           {CHAPTERS.map((c, k) => {
             const i = S.findIndex((s) => s.ch === k);
             return <li key={c}><a href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(i); }}>{c[0] + c.slice(1).toLowerCase()}<span>CH. {k + 1}</span></a></li>;
           })}
           <li className={`${styles.navGrp} ${styles.mono}`}>PAGES</li>
-          {[['How it works', '/how-it-works'], ['News', '/news'], ['Expert views', '/experts'], ['Privacy policy', '/privacy']].map(([label, href]) => (
+          {[['How it works', '/how-it-works'], ['Intel', '/news'], ['Expert views', '/experts'], ['Wallet check', '/soon/check'], ['Privacy policy', '/privacy']].map(([label, href]) => (
             <li key={href}><Link href={href} onClick={() => setNavOpen(false)}>{label}<span>&#8599;</span></Link></li>
           ))}
         </ol>

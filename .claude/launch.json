@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "qrypto-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-lc", "export PATH=/Users/sohrabkhawas/.nvm/versions/node/v26.14.0/bin:$PATH && npm run dev"],
       "port": 3000
     }
   ]
