@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CHAINS, getChain, getChainByGoPlusId, describeChainMismatch } from '@/lib/chains';
 import { CHAIN_OPTIONS, evaluateFlags, type AddressSecurityResult, type RiskFlag } from '@/lib/walletRisk';
 import { remediationFor, type QuantumLevel, type QuantumResult } from '@/lib/quantum';
+import { lookupKnownAddress } from '@/lib/knownAddresses';
 import styles from './Codex.module.css';
 
 type Mode = 'scan' | 'pay';
@@ -148,6 +149,18 @@ export default function WalletCheck() {
       {status === 'done' && (
         <div className={styles.walletResult} role="status">
           <span className={styles.mono} style={{ wordBreak: 'break-all' }}>{checked}</span>
+
+          {(() => {
+            const known = lookupKnownAddress(checked);
+            if (!known) return null;
+            return (
+              <div className={`${styles.walletVerdict} ${styles[known.type === 'hack' ? 'rMid' : 'rNote']}`}>
+                <p className={styles.walletSectionLabel}>{known.type === 'hack' ? 'Publicly known hack address' : 'Publicly known address'}</p>
+                <p><b>{known.label}</b></p>
+                <p className={styles.walletCaveat}>{known.note}</p>
+              </div>
+            );
+          })()}
 
           {mode === 'scan' && quantum && (
             <div className={`${styles.walletVerdict} ${styles[QUANTUM_CLASS[quantum.level]]}`}>

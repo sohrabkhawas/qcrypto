@@ -69,6 +69,7 @@
 .rHi { color: #ff6b5b; }
 .rMid { color: #f4a340; }
 .rOk { color: #5fd08a; }
+.rNote { color: #8fb4ff; }
 .twin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
 .vig { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--cx-gold2); }
 .vig img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
