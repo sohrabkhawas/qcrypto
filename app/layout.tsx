@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/inter-tight';
+import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
-import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
-import Reveal from '@/components/Reveal';
 import './globals.css';
 
 /* Fonts are self-hosted from npm (Fontsource), so the build needs no network access to Google Fonts. */
@@ -23,17 +21,12 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: 'qrypto', description: 'Keep your crypto safe from tomorrow’s computers.' }
 };
 
-export const viewport: Viewport = { themeColor: '#0e1116', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#05070a', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <Nav />
-        <main>{children}</main>
-        <Footer />
-        <Reveal />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

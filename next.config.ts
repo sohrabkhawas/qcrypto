@@ -3,6 +3,12 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Inlined into the client bundle at build time, same as NEXT_PUBLIC_* vars,
+  // just without that prefix. The film's canvas code reads this in the browser
+  // to fetch sprite sheets from Cloudflare R2. See lib/cdn.ts.
+  env: {
+    CF_SHEETS_BASEURL: process.env.CF_SHEETS_BASEURL
+  },
   async headers() {
     return [
       {

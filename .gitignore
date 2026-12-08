@@ -5,3 +5,12 @@ out
 *.tsbuildinfo
 .env*.local
 .DS_Store
+
+# Film sprite-sheet frames (73MB): uploaded to Cloudflare R2, not committed or deployed to Vercel.
+# See scripts/upload-to-r2.sh. Re-create this folder by unzipping the original export's sheets/ here.
+/cdn-assets
+
+# Local-only copy of the sprite sheets for dev testing (see README "Run it locally").
+# Never commit this — it's the same 73MB as /cdn-assets, duplicated so the Next.js dev
+# server can serve it from /public. Production reads it from Cloudflare R2 instead.
+/public/film/sheets
