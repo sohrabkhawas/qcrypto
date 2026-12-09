@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CHAINS, getChain, getChainByGoPlusId, describeChainMismatch } from '@/lib/chains';
+import { CHAINS, APPROVAL_CHAINS, getChain, getChainByGoPlusId, describeChainMismatch, isPlausibleAddress } from '@/lib/chains';
 import { CHAIN_OPTIONS, evaluateFlags, type AddressSecurityResult, type RiskFlag } from '@/lib/walletRisk';
 import { remediationFor, type QuantumLevel, type QuantumResult } from '@/lib/quantum';
 import { lookupKnownAddress } from '@/lib/knownAddresses';
+import { summarizeApproval, type ApprovalLevel, type ApprovalVerdict } from '@/lib/approvalRisk';
+import type { ApprovalSecurityResult } from '@/lib/approvalSecurity';
 import styles from './Codex.module.css';
 
-type Mode = 'scan' | 'pay';
+type Mode = 'scan' | 'pay' | 'approval';
 type Status = 'idle' | 'loading' | 'done' | 'error';
 
 const QUANTUM_CLASS: Record<QuantumLevel, string> = {
@@ -20,9 +22,17 @@ const QUANTUM_CLASS: Record<QuantumLevel, string> = {
   unsupported: 'rMid'
 };
 
+const APPROVAL_CLASS: Record<ApprovalLevel, string> = {
+  high: 'rHi',
+  mid: 'rMid',
+  ok: 'rOk',
+  info: 'rNote'
+};
+
 const LOADING_MESSAGES: Record<Mode, string[]> = {
   scan: ['Reading on-chain history…', 'Checking exposure to quantum attacks…', 'Cross-referencing AI-accelerated threat intel…', 'Checking the global threat index…'],
-  pay: ['Checking the global threat index…', 'Cross-referencing known scams and sanctions…', 'Checking sanctions lists…']
+  pay: ['Checking the global threat index…', 'Cross-referencing known scams and sanctions…', 'Checking sanctions lists…'],
+  approval: ['Reading the contract…', 'Checking GoPlus’s approval security index…', 'Looking for known exploit patterns…']
 };
 
 function LoadingMessages({ mode }: { mode: Mode }) {
@@ -61,10 +71,11 @@ export default function WalletCheck() {
   const [threatHits, setThreatHits] = useState<RiskFlag[]>([]);
   const [threatSupported, setThreatSupported] = useState(true);
   const [quantum, setQuantum] = useState<QuantumResult | null>(null);
+  const [approval, setApproval] = useState<ApprovalVerdict | null>(null);
   const [checked, setChecked] = useState('');
   const [consent, setConsent] = useState(false);
 
-  const chains = mode === 'scan' ? CHAINS : CHAIN_OPTIONS;
+  const chains = mode === 'scan' ? CHAINS : mode === 'pay' ? CHAIN_OPTIONS : APPROVAL_CHAINS;
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -78,28 +89,41 @@ export default function WalletCheck() {
     const a = address.trim();
     if (!a) { setStatus('error'); setError('Paste a wallet address first.'); return; }
     if (mode === 'scan' && !consent) { setStatus('error'); setError('Please confirm the checkbox below to run this scan.'); return; }
+    if (mode === 'approval' && !isPlausibleAddress(a, 'evm')) { setStatus('error'); setError('That doesn’t look like an EVM contract address.'); return; }
 
-    const selectedChain = mode === 'scan' ? getChain(chainId) : getChainByGoPlusId(chainId);
-    const mismatch = selectedChain ? describeChainMismatch(a, selectedChain) : null;
-    if (mismatch) { setStatus('error'); setError(mismatch); return; }
+    if (mode !== 'approval') {
+      const selectedChain = mode === 'scan' ? getChain(chainId) : getChainByGoPlusId(chainId);
+      const mismatch = selectedChain ? describeChainMismatch(a, selectedChain) : null;
+      if (mismatch) { setStatus('error'); setError(mismatch); return; }
+    }
 
     setStatus('loading');
     setError('');
     try {
-      if (mode === 'pay') {
+      if (mode === 'approval') {
+        const res = await fetch(`/api/approval-check?address=${encodeURIComponent(a)}&chain_id=${encodeURIComponent(chainId)}`);
+        const data = await res.json();
+        if (!res.ok) { setStatus('error'); setError(data.error || 'That check failed. Please try again.'); return; }
+        setApproval(summarizeApproval(data.result as ApprovalSecurityResult));
+        setQuantum(null);
+        setThreatHits([]);
+        setThreatSupported(true);
+      } else if (mode === 'pay') {
         const res = await fetch(`/api/wallet-check?address=${encodeURIComponent(a)}&chain_id=${encodeURIComponent(chainId)}`);
         const data = await res.json();
         if (!res.ok) { setStatus('error'); setError(data.error || 'That check failed. Please try again.'); return; }
         setThreatHits(evaluateFlags(data.result as AddressSecurityResult));
         setThreatSupported(true);
         setQuantum(null);
-      } else {
+        setApproval(null);
+      } else if (mode === 'scan') {
         const res = await fetch(`/api/wallet-scan?address=${encodeURIComponent(a)}&chain=${encodeURIComponent(chainId)}`);
         const data = await res.json();
         if (!res.ok) { setStatus('error'); setError(data.error || 'That scan failed. Please try again.'); return; }
         setQuantum(data.quantum as QuantumResult);
         setThreatSupported(!!data.threat.supported);
         setThreatHits(data.threat.result ? evaluateFlags(data.threat.result as AddressSecurityResult) : []);
+        setApproval(null);
       }
       setChecked(a);
       setStatus('done');
@@ -114,16 +138,17 @@ export default function WalletCheck() {
       <div className={styles.filters} role="tablist" aria-label="Check mode" style={{ marginBottom: 18 }}>
         <button type="button" role="tab" aria-selected={mode === 'scan'} aria-pressed={mode === 'scan'} onClick={() => switchMode('scan')}>Scan my wallet</button>
         <button type="button" role="tab" aria-selected={mode === 'pay'} aria-pressed={mode === 'pay'} onClick={() => switchMode('pay')}>Check a payment address</button>
+        <button type="button" role="tab" aria-selected={mode === 'approval'} aria-pressed={mode === 'approval'} onClick={() => switchMode('approval')}>Check a contract before approving</button>
       </div>
 
       <form className={styles.teamsForm} onSubmit={onSubmit}>
-        <p>{mode === 'scan' ? 'Scan an address you hold' : 'Check an address you’re paying'}</p>
-        <label htmlFor="wc-address">Wallet address
+        <p>{mode === 'scan' ? 'Scan an address you hold' : mode === 'pay' ? 'Check an address you’re paying' : 'Check a contract before you approve it'}</p>
+        <label htmlFor="wc-address">{mode === 'approval' ? 'Contract address' : 'Wallet address'}
           <input
             id="wc-address"
             name="address"
             type="text"
-            placeholder={mode === 'scan' ? 'Any address: BTC, ETH, SOL, TRX…' : '0x… or a Tron / Solana address'}
+            placeholder={mode === 'scan' ? 'Any address: BTC, ETH, SOL, TRX…' : mode === 'pay' ? '0x… or a Tron / Solana address' : '0x… the spender/contract address'}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             spellCheck={false}
@@ -141,7 +166,7 @@ export default function WalletCheck() {
             <span>I understand this sends the address to public blockchain explorers and a threat-intelligence lookup to check it.</span>
           </label>
         )}
-        <button type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Checking…' : mode === 'scan' ? 'Scan address' : 'Check address'}</button>
+        <button type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Checking…' : mode === 'scan' ? 'Scan address' : mode === 'approval' ? 'Check contract' : 'Check address'}</button>
         {status === 'loading' && <LoadingMessages mode={mode} />}
         {status === 'error' && <p className={styles.teamsMsg} role="status">{error}</p>}
       </form>
@@ -162,6 +187,28 @@ export default function WalletCheck() {
             );
           })()}
 
+          {mode === 'approval' && approval && (
+            <>
+              <div className={`${styles.walletVerdict} ${styles[APPROVAL_CLASS[approval.level]]}`}>
+                <p className={styles.walletSectionLabel}>Approval security check</p>
+                <p><b>{approval.headline}</b></p>
+                <p>{approval.detail}</p>
+                {approval.notes.map((n, i) => <p key={i} className={styles.walletCaveat}>{n}</p>)}
+              </div>
+              {approval.flags.length > 0 && (
+                <ul className={styles.walletFlags}>
+                  {approval.flags.map((f) => (
+                    <li key={f.key} className={styles.walletFlag}>
+                      <h3>{f.label}</h3>
+                      <p><b>Why it’s flagged:</b> {f.why}</p>
+                      <p><b>How to secure your funds:</b> {f.how}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+
           {mode === 'scan' && quantum && (
             <div className={`${styles.walletVerdict} ${styles[QUANTUM_CLASS[quantum.level]]}`}>
               <p className={styles.walletSectionLabel}>Quantum exposure check</p>
@@ -178,11 +225,11 @@ export default function WalletCheck() {
             </div>
           )}
 
-          {!threatSupported && mode === 'scan' && (
+          {mode !== 'approval' && !threatSupported && mode === 'scan' && (
             <p className={styles.walletCaveat}>Threat-list check isn’t available for this chain yet — this result is quantum exposure only.</p>
           )}
 
-          {threatSupported && threatHits.length === 0 && (
+          {mode !== 'approval' && threatSupported && threatHits.length === 0 && (
             <div className={`${styles.walletVerdict} ${styles.rOk}`}>
               <p className={styles.walletSectionLabel}>Scam &amp; sanctions check</p>
               <p>No threat flags found{mode === 'scan' ? ' for this address' : ''}. Nothing on record ties it to scams, theft, laundering or sanctions.</p>
@@ -190,7 +237,7 @@ export default function WalletCheck() {
             </div>
           )}
 
-          {threatHits.length > 0 && (
+          {mode !== 'approval' && threatHits.length > 0 && (
             <>
               <div className={`${styles.walletVerdict} ${styles.rHi}`}>
                 <p className={styles.walletSectionLabel}>Scam &amp; sanctions check</p>

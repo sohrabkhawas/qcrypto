@@ -40,6 +40,22 @@ export function getChainByGoPlusId(goplusId: string): ChainConfig | undefined {
   return CHAINS.find((c) => c.goplus === goplusId);
 }
 
+/* Chains GoPlus's approval_security endpoint covers — a different, narrower
+   list than CHAINS/goplus above (that one is address_security; this one adds
+   OKC and Heco, which qrypto has no quantum-scan support for, and drops
+   Optimism/Base/zkSync/Linea/Scroll, which approval_security doesn't cover).
+   docs.gopluslabs.io/reference/approvalcontractusingget */
+export const APPROVAL_CHAINS: { id: string; label: string }[] = [
+  { id: '1', label: 'Ethereum' },
+  { id: '56', label: 'BNB Chain' },
+  { id: '66', label: 'OKC' },
+  { id: '128', label: 'Heco' },
+  { id: '137', label: 'Polygon' },
+  { id: '250', label: 'Fantom' },
+  { id: '42161', label: 'Arbitrum' },
+  { id: '43114', label: 'Avalanche' }
+];
+
 const EVM_RE = /^0x[a-fA-F0-9]{40}$/;
 const TRON_RE = /^T[a-zA-Z0-9]{33}$/;
 const SOLANA_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
