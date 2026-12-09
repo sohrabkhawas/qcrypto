@@ -5,7 +5,7 @@ import { CHAINS, getChain, describeChainMismatch, type ChainFamily } from '@/lib
 import { evaluateFlags, type AddressSecurityResult, type RiskFlag } from '@/lib/walletRisk';
 import { remediationFor, type QuantumLevel, type QuantumResult } from '@/lib/quantum';
 import { lookupKnownAddress } from '@/lib/knownAddresses';
-import { summarizeWalletApprovals, type WalletApprovalSummary } from '@/lib/walletApprovalRisk';
+import { summarizeWalletApprovals, type WalletApprovalSummary, type ApprovalFinding } from '@/lib/walletApprovalRisk';
 import type { DiscoveredApproval } from '@/lib/walletApprovals';
 import styles from './Codex.module.css';
 
@@ -86,6 +86,7 @@ export default function WalletCheck() {
   const [approvalError, setApprovalError] = useState('');
   const [checked, setChecked] = useState('');
   const [checkedFamily, setCheckedFamily] = useState<ChainFamily | null>(null);
+  const [showAllApprovals, setShowAllApprovals] = useState(false);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -116,6 +117,7 @@ export default function WalletCheck() {
       setThreatSupported(!!scanRes.data.threat.supported);
       setThreatHits(scanRes.data.threat.result ? evaluateFlags(scanRes.data.threat.result as AddressSecurityResult) : []);
 
+      setShowAllApprovals(false);
       if (approvalRes) {
         if (approvalRes.ok) {
           setApprovalSummary(summarizeWalletApprovals(approvalRes.data.result as DiscoveredApproval[]));
@@ -241,22 +243,40 @@ export default function WalletCheck() {
                 <p><b>{approvalHeadline(approvalSummary)}</b></p>
                 <p>{approvalDetail(approvalSummary)}</p>
               </div>
-              {approvalSummary.findings.length > 0 && (
-                <ul className={styles.walletFlags}>
-                  {approvalSummary.findings.map((f, i) => (
-                    <li key={i} className={styles.walletFlag}>
-                      <h3>{f.tokenSymbol} → {f.spenderName || shortAddr(f.spender)}</h3>
-                      <p><b>Approved amount:</b> {f.amountLabel}</p>
-                      {f.flags.map((fl) => (
-                        <p key={fl.key}><b>Why it’s flagged:</b> {fl.why}</p>
-                      ))}
-                      {f.level === 'unlimited' && f.flags.length === 0 && (
-                        <p className={styles.walletCaveat}>Unlimited approval — consider revoking or reducing this allowance even though the spender itself isn’t flagged.</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {(() => {
+                const flagged = approvalSummary.findings.filter((f) => f.level === 'flagged');
+                const rest = approvalSummary.findings.filter((f) => f.level !== 'flagged');
+                const visibleRest = showAllApprovals ? rest : rest.slice(0, 3);
+                const hiddenCount = rest.length - visibleRest.length;
+                const renderFinding = (f: ApprovalFinding, i: number) => (
+                  <li key={i} className={styles.walletFlag}>
+                    <h3>{f.tokenSymbol} → {f.spenderName || shortAddr(f.spender)}</h3>
+                    <p><b>Approved amount:</b> {f.amountLabel}</p>
+                    {f.flags.map((fl) => (
+                      <p key={fl.key}><b>Why it’s flagged:</b> {fl.why}</p>
+                    ))}
+                    {f.level === 'unlimited' && f.flags.length === 0 && (
+                      <p className={styles.walletCaveat}>Unlimited approval — consider revoking or reducing this allowance even though the spender itself isn’t flagged.</p>
+                    )}
+                  </li>
+                );
+                return (
+                  <>
+                    {flagged.length > 0 && <ul className={styles.walletFlags}>{flagged.map(renderFinding)}</ul>}
+                    {visibleRest.length > 0 && <ul className={styles.walletFlags}>{visibleRest.map(renderFinding)}</ul>}
+                    {hiddenCount > 0 && (
+                      <button type="button" onClick={() => setShowAllApprovals(true)} className={styles.teamsMsg} style={{ cursor: 'pointer', textDecoration: 'underline', alignSelf: 'flex-start' }}>
+                        Show {hiddenCount} more approval{hiddenCount === 1 ? '' : 's'}
+                      </button>
+                    )}
+                    {showAllApprovals && rest.length > 3 && (
+                      <button type="button" onClick={() => setShowAllApprovals(false)} className={styles.teamsMsg} style={{ cursor: 'pointer', textDecoration: 'underline', alignSelf: 'flex-start' }}>
+                        Show less
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
             </>
           )}
 
