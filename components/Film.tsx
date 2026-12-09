@@ -307,7 +307,15 @@ export default function Film() {
         <div className={styles.top}>
           <a className={styles.brand} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(0); }} aria-label="qrypto, back to start"><BlockQ size={26} /><span className={styles.brandText}>qrypto</span></a>
           <div className={styles.right}>
-            <Link className={styles.wallet} href="/check">Wallet check</Link>
+            <Link className={styles.wallet} href="/check">
+              <svg className={styles.walletIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+              </svg>
+              Wallet check
+              <span className={styles.walletBadge}>Free</span>
+            </Link>
             <a className={styles.cta} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current('last'); }}><b>JOIN THE WAITLIST</b><i>&rarr;</i></a>
             <button className={styles.menu} aria-label="Open menu" onClick={() => setNavOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="5" height="5" /><rect x="9" width="5" height="5" /><rect y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
