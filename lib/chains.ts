@@ -11,25 +11,36 @@ export type ChainConfig = {
   symbol: string;
   goplus: string | null;
   rpcUrl?: string;
+  /* Alchemy's subdomain identifier for https://<alchemy>.g.alchemy.com/v2/<key>,
+     used by the approvals feature (lib/walletApprovals.ts) for eth_call (current
+     allowance + token metadata) — unaffected by log-range limits.
+     null where Alchemy has no node for the chain (Fantom). */
+  alchemy: string | null;
+  /* Whether Etherscan's V2 unified API gives free-tier access to this chain's
+     getLogs endpoint — confirmed against their docs for only these 4 of our 11
+     EVM chains (docs.etherscan.io/etherscan-v2/getting-started/supported-chains).
+     Where false, the approvals feature falls back to GoPlus's wallet-level
+     endpoint instead, which has a known gap for very high-activity wallets. */
+  etherscanLogs: boolean;
 };
 
 export const CHAINS: ChainConfig[] = [
-  { id: 'btc', label: 'Bitcoin', family: 'btc', symbol: 'BTC', goplus: null },
-  { id: 'ltc', label: 'Litecoin', family: 'ltc', symbol: 'LTC', goplus: null },
-  { id: 'doge', label: 'Dogecoin', family: 'doge', symbol: 'DOGE', goplus: null },
-  { id: '1', label: 'Ethereum', family: 'evm', symbol: 'ETH', goplus: '1', rpcUrl: 'https://ethereum.publicnode.com' },
-  { id: '56', label: 'BNB Chain', family: 'evm', symbol: 'BNB', goplus: '56', rpcUrl: 'https://bsc.publicnode.com' },
-  { id: '137', label: 'Polygon', family: 'evm', symbol: 'POL', goplus: '137', rpcUrl: 'https://polygon-bor.publicnode.com' },
-  { id: '42161', label: 'Arbitrum', family: 'evm', symbol: 'ETH', goplus: '42161', rpcUrl: 'https://arbitrum-one.publicnode.com' },
-  { id: '10', label: 'Optimism', family: 'evm', symbol: 'ETH', goplus: '10', rpcUrl: 'https://optimism.publicnode.com' },
-  { id: '8453', label: 'Base', family: 'evm', symbol: 'ETH', goplus: '8453', rpcUrl: 'https://base.publicnode.com' },
-  { id: '43114', label: 'Avalanche', family: 'evm', symbol: 'AVAX', goplus: '43114', rpcUrl: 'https://avalanche-c-chain.publicnode.com' },
-  { id: '250', label: 'Fantom', family: 'evm', symbol: 'FTM', goplus: '250', rpcUrl: 'https://rpcapi.fantom.network' },
-  { id: '324', label: 'zkSync Era', family: 'evm', symbol: 'ETH', goplus: '324', rpcUrl: 'https://mainnet.era.zksync.io' },
-  { id: '59144', label: 'Linea', family: 'evm', symbol: 'ETH', goplus: '59144', rpcUrl: 'https://linea.publicnode.com' },
-  { id: '534352', label: 'Scroll', family: 'evm', symbol: 'ETH', goplus: '534352', rpcUrl: 'https://scroll.publicnode.com' },
-  { id: 'tron', label: 'Tron', family: 'tron', symbol: 'TRX', goplus: 'tron' },
-  { id: 'solana', label: 'Solana', family: 'solana', symbol: 'SOL', goplus: 'solana' }
+  { id: 'btc', label: 'Bitcoin', family: 'btc', symbol: 'BTC', goplus: null, alchemy: null, etherscanLogs: false },
+  { id: 'ltc', label: 'Litecoin', family: 'ltc', symbol: 'LTC', goplus: null, alchemy: null, etherscanLogs: false },
+  { id: 'doge', label: 'Dogecoin', family: 'doge', symbol: 'DOGE', goplus: null, alchemy: null, etherscanLogs: false },
+  { id: '1', label: 'Ethereum', family: 'evm', symbol: 'ETH', goplus: '1', rpcUrl: 'https://ethereum.publicnode.com', alchemy: 'eth-mainnet', etherscanLogs: true },
+  { id: '56', label: 'BNB Chain', family: 'evm', symbol: 'BNB', goplus: '56', rpcUrl: 'https://bsc.publicnode.com', alchemy: 'bnb-mainnet', etherscanLogs: false },
+  { id: '137', label: 'Polygon', family: 'evm', symbol: 'POL', goplus: '137', rpcUrl: 'https://polygon-bor.publicnode.com', alchemy: 'polygon-mainnet', etherscanLogs: true },
+  { id: '42161', label: 'Arbitrum', family: 'evm', symbol: 'ETH', goplus: '42161', rpcUrl: 'https://arbitrum-one.publicnode.com', alchemy: 'arb-mainnet', etherscanLogs: true },
+  { id: '10', label: 'Optimism', family: 'evm', symbol: 'ETH', goplus: '10', rpcUrl: 'https://optimism.publicnode.com', alchemy: 'opt-mainnet', etherscanLogs: false },
+  { id: '8453', label: 'Base', family: 'evm', symbol: 'ETH', goplus: '8453', rpcUrl: 'https://base.publicnode.com', alchemy: 'base-mainnet', etherscanLogs: false },
+  { id: '43114', label: 'Avalanche', family: 'evm', symbol: 'AVAX', goplus: '43114', rpcUrl: 'https://avalanche-c-chain.publicnode.com', alchemy: 'avax-mainnet', etherscanLogs: false },
+  { id: '250', label: 'Fantom', family: 'evm', symbol: 'FTM', goplus: '250', rpcUrl: 'https://rpcapi.fantom.network', alchemy: null, etherscanLogs: false },
+  { id: '324', label: 'zkSync Era', family: 'evm', symbol: 'ETH', goplus: '324', rpcUrl: 'https://mainnet.era.zksync.io', alchemy: 'zksync-mainnet', etherscanLogs: false },
+  { id: '59144', label: 'Linea', family: 'evm', symbol: 'ETH', goplus: '59144', rpcUrl: 'https://linea.publicnode.com', alchemy: 'linea-mainnet', etherscanLogs: true },
+  { id: '534352', label: 'Scroll', family: 'evm', symbol: 'ETH', goplus: '534352', rpcUrl: 'https://scroll.publicnode.com', alchemy: 'scroll-mainnet', etherscanLogs: false },
+  { id: 'tron', label: 'Tron', family: 'tron', symbol: 'TRX', goplus: 'tron', alchemy: null, etherscanLogs: false },
+  { id: 'solana', label: 'Solana', family: 'solana', symbol: 'SOL', goplus: 'solana', alchemy: null, etherscanLogs: false }
 ];
 
 export function getChain(id: string): ChainConfig | undefined {

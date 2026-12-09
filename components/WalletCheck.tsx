@@ -6,7 +6,7 @@ import { evaluateFlags, type AddressSecurityResult, type RiskFlag } from '@/lib/
 import { remediationFor, type QuantumLevel, type QuantumResult } from '@/lib/quantum';
 import { lookupKnownAddress } from '@/lib/knownAddresses';
 import { summarizeWalletApprovals, type WalletApprovalSummary } from '@/lib/walletApprovalRisk';
-import type { ApproveTokenOutListResponse } from '@/lib/walletApprovals';
+import type { DiscoveredApproval } from '@/lib/walletApprovals';
 import styles from './Codex.module.css';
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
@@ -118,7 +118,7 @@ export default function WalletCheck() {
 
       if (approvalRes) {
         if (approvalRes.ok) {
-          setApprovalSummary(summarizeWalletApprovals(approvalRes.data.result as ApproveTokenOutListResponse[]));
+          setApprovalSummary(summarizeWalletApprovals(approvalRes.data.result as DiscoveredApproval[]));
           setApprovalError('');
         } else {
           setApprovalSummary(null);

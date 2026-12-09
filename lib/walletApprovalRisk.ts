@@ -1,9 +1,9 @@
-/* Flattens a wallet's raw per-token approval lists (lib/walletApprovals.ts)
-   into a flat, display-ready list of findings — one per (token, spender)
-   approval — with a risk tier and reused RiskFlag explanations. */
+/* Flattens the raw on-chain approvals lib/walletApprovals.ts discovers into a
+   display-ready list of findings, one per (token, spender) approval, each
+   carrying a risk tier and the spender's reused RiskFlag explanations. */
 
-import type { ApproveTokenOutListResponse } from './walletApprovals';
-import { evaluateMaliciousBehavior, type RiskFlag } from './walletRisk';
+import type { DiscoveredApproval } from './walletApprovals';
+import type { RiskFlag } from './walletRisk';
 
 export type ApprovalFindingLevel = 'flagged' | 'unlimited' | 'ok';
 
@@ -15,7 +15,6 @@ export type ApprovalFinding = {
   amountLabel: string;
   level: ApprovalFindingLevel;
   flags: RiskFlag[];
-  approvedAt: number;
 };
 
 export type WalletApprovalSummary = {
@@ -40,30 +39,22 @@ function formatAmount(raw: string, decimals: number): string {
 
 const LEVEL_RANK: Record<ApprovalFindingLevel, number> = { flagged: 0, unlimited: 1, ok: 2 };
 
-export function summarizeWalletApprovals(tokens: ApproveTokenOutListResponse[]): WalletApprovalSummary {
-  const findings: ApprovalFinding[] = [];
+export function summarizeWalletApprovals(approvals: DiscoveredApproval[]): WalletApprovalSummary {
+  const findings: ApprovalFinding[] = approvals.map((a) => {
+    const unlimited = a.approvedAmount === 'Unlimited';
+    const flagged = a.flags.length > 0 || a.spenderFlagged;
+    return {
+      tokenSymbol: a.tokenSymbol,
+      tokenAddress: a.tokenAddress,
+      spender: a.spender,
+      spenderName: a.spenderName,
+      amountLabel: formatAmount(a.approvedAmount, a.decimals),
+      level: flagged ? 'flagged' : unlimited ? 'unlimited' : 'ok',
+      flags: a.flags
+    };
+  });
 
-  for (const token of tokens) {
-    for (const entry of token.approved_list ?? []) {
-      const info = entry.address_info;
-      const flags = evaluateMaliciousBehavior([...(token.malicious_behavior ?? []), ...(info?.malicious_behavior ?? [])]);
-      const unlimited = entry.approved_amount === 'Unlimited';
-      const flagged = flags.length > 0 || token.malicious_address === 1 || info?.doubt_list === 1;
-
-      findings.push({
-        tokenSymbol: token.token_symbol,
-        tokenAddress: token.token_address,
-        spender: entry.approved_contract,
-        spenderName: info?.contract_name || info?.tag || null,
-        amountLabel: formatAmount(entry.approved_amount, token.decimals),
-        level: flagged ? 'flagged' : unlimited ? 'unlimited' : 'ok',
-        flags,
-        approvedAt: entry.approved_time
-      });
-    }
-  }
-
-  findings.sort((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level] || b.approvedAt - a.approvedAt);
+  findings.sort((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level] || a.tokenSymbol.localeCompare(b.tokenSymbol));
 
   return {
     total: findings.length,
