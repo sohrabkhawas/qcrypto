@@ -38,6 +38,12 @@ export type AddressSecurityResult = Record<string, string | undefined> & {
   number_of_malicious_contracts_created?: string;
 };
 
+/* GoPlus's approval_security endpoint reuses these exact same flag keys in its
+   own malicious_behavior[] array, so the same explanations apply there too. */
+export function evaluateMaliciousBehavior(behaviors: string[]): RiskFlag[] {
+  return RISK_FLAGS.filter((f) => behaviors.includes(f.key));
+}
+
 export function evaluateFlags(result: AddressSecurityResult): RiskFlag[] {
   const hits = RISK_FLAGS.filter((f) => result[f.key] === '1');
   const createdMalicious = Number(result.number_of_malicious_contracts_created ?? '0');
