@@ -11,6 +11,11 @@ import styles from './Codex.module.css';
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
 
+// Temporarily disabled in production: the approvals pipeline needs
+// ALCHEMY_API_KEY/ETHERSCAN_API_KEY wired up correctly first. Flip back on
+// once that's confirmed working end-to-end on the live site.
+const APPROVALS_ENABLED = false;
+
 const QUANTUM_CLASS: Record<QuantumLevel, string> = {
   high: 'rHi',
   'at-risk': 'rHi',
@@ -25,7 +30,6 @@ const LOADING_MESSAGES = [
   'Reading on-chain history…',
   'Checking exposure to quantum attacks…',
   'Checking the global threat index…',
-  'Reading outstanding token approvals…',
   'Cross-referencing AI-accelerated threat intel…'
 ];
 
@@ -101,7 +105,7 @@ export default function WalletCheck() {
     setStatus('loading');
     setError('');
     try {
-      const needsApproval = selectedChain?.family === 'evm';
+      const needsApproval = APPROVALS_ENABLED && selectedChain?.family === 'evm';
 
       const scanReq = fetch(`/api/wallet-scan?address=${encodeURIComponent(a)}&chain=${encodeURIComponent(chainId)}`)
         .then(async (res) => ({ ok: res.ok, data: await res.json() }));
@@ -163,7 +167,7 @@ export default function WalletCheck() {
         </label>
         <label style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, fontSize: 13 }}>
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 18, height: 18, flex: 'none', accentColor: 'var(--cx-gold)', cursor: 'pointer', marginTop: 1 }} />
-          <span>I understand this sends the address to public blockchain explorers and a threat-intelligence lookup to check it — covering quantum exposure, scam/sanctions flags, and (for EVM chains) outstanding token approvals, all at once.</span>
+          <span>I understand this sends the address to public blockchain explorers and a threat-intelligence lookup to check it — covering quantum exposure and scam/sanctions flags, all at once.</span>
         </label>
         <button type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Checking…' : 'Check address'}</button>
         {status === 'loading' && <LoadingMessages />}
@@ -232,11 +236,11 @@ export default function WalletCheck() {
             </>
           )}
 
-          {checkedFamily !== 'evm' && (
+          {APPROVALS_ENABLED && checkedFamily !== 'evm' && (
             <p className={styles.walletCaveat}>Approval-spender check isn’t available for this chain — it only covers EVM/ERC-20 wallets.</p>
           )}
 
-          {checkedFamily === 'evm' && approvalSummary && (
+          {APPROVALS_ENABLED && checkedFamily === 'evm' && approvalSummary && (
             <>
               <div className={`${styles.walletVerdict} ${styles[approvalSummary.flaggedCount > 0 ? 'rHi' : approvalSummary.unlimitedCount > 0 ? 'rMid' : 'rOk']}`}>
                 <p className={styles.walletSectionLabel}>Approval spenders check</p>
@@ -280,7 +284,7 @@ export default function WalletCheck() {
             </>
           )}
 
-          {checkedFamily === 'evm' && !approvalSummary && approvalError && (
+          {APPROVALS_ENABLED && checkedFamily === 'evm' && !approvalSummary && approvalError && (
             <p className={styles.walletCaveat}>{approvalError}</p>
           )}
         </div>
