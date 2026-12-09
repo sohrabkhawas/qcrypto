@@ -294,11 +294,27 @@ export default function Film() {
     return () => { jumpRef.current = () => {}; };
   }, [reduce]);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const em = (e.currentTarget.elements.namedItem('em') as HTMLInputElement);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { setMsg('Please enter a valid email address.'); em.focus(); return; }
-    setMsg('Prototype: the waitlist isn’t connected yet, so nothing was sent.');
+    const form = e.currentTarget;
+    const em = (form.elements.namedItem('em') as HTMLInputElement);
+    const who = (form.elements.namedItem('who') as HTMLSelectElement);
+    const email = em.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Please enter a valid email address.'); em.focus(); return; }
+    setMsg('Joining…');
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, role: who?.value })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.error || 'Could not join the waitlist. Please try again.'); return; }
+      setMsg(data.already ? 'You’re already on the waitlist — we’ll be in touch.' : 'You’re on the list — we’ll be in touch.');
+      form.reset();
+    } catch {
+      setMsg('Could not reach the server. Please try again shortly.');
+    }
   };
 
   return (
