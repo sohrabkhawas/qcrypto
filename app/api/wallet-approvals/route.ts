@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isPlausibleAddress } from '@/lib/chains';
+import { getChain, isPlausibleAddress } from '@/lib/chains';
 import { fetchWalletApprovals } from '@/lib/walletApprovals';
 import { isRateLimited, clientIp } from '@/lib/rateLimit';
 
@@ -17,11 +17,15 @@ export async function GET(req: NextRequest) {
     if (!address || !isPlausibleAddress(address, 'evm')) {
       return NextResponse.json({ error: 'That doesn’t look like an EVM wallet address.' }, { status: 400 });
     }
-    if (!chainId) {
+    const chain = chainId ? getChain(chainId) : undefined;
+    if (!chain || chain.family !== 'evm') {
       return NextResponse.json({ error: 'Unknown chain.' }, { status: 400 });
     }
+    if (chain.etherscanLogs ? !chain.alchemy : !chain.goplus) {
+      return NextResponse.json({ error: `Approval checking isn’t available for ${chain.label} yet.` }, { status: 501 });
+    }
 
-    const result = await fetchWalletApprovals(address, chainId);
+    const result = await fetchWalletApprovals(address, chain);
     return NextResponse.json({ result });
   } catch {
     return NextResponse.json({ error: 'Could not check approvals right now. Please try again shortly.' }, { status: 502 });
