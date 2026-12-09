@@ -6,11 +6,27 @@ import styles from './Codex.module.css';
 export default function TeamsForm() {
   const [msg, setMsg] = useState('');
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const em = e.currentTarget.elements.namedItem('email') as HTMLInputElement;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { setMsg('Please enter a valid work email address.'); em.focus(); return; }
-    setMsg('Prototype: this form isn’t connected yet, so nothing was sent.');
+    const form = e.currentTarget;
+    const em = form.elements.namedItem('email') as HTMLInputElement;
+    const org = form.elements.namedItem('org') as HTMLSelectElement;
+    const email = em.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Please enter a valid work email address.'); em.focus(); return; }
+    setMsg('Sending…');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, orgType: org?.value })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.error || 'Could not send that. Please try again.'); return; }
+      setMsg('Thanks — we’ll be in touch.');
+      form.reset();
+    } catch {
+      setMsg('Could not reach the server. Please try again shortly.');
+    }
   };
 
   return (

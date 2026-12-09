@@ -294,11 +294,27 @@ export default function Film() {
     return () => { jumpRef.current = () => {}; };
   }, [reduce]);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const em = (e.currentTarget.elements.namedItem('em') as HTMLInputElement);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { setMsg('Please enter a valid email address.'); em.focus(); return; }
-    setMsg('Prototype: the waitlist isn’t connected yet, so nothing was sent.');
+    const form = e.currentTarget;
+    const em = (form.elements.namedItem('em') as HTMLInputElement);
+    const who = (form.elements.namedItem('who') as HTMLSelectElement);
+    const email = em.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg('Please enter a valid email address.'); em.focus(); return; }
+    setMsg('Joining…');
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, role: who?.value })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.error || 'Could not join the waitlist. Please try again.'); return; }
+      setMsg(data.already ? 'You’re already on the waitlist — we’ll be in touch.' : 'You’re on the list — we’ll be in touch.');
+      form.reset();
+    } catch {
+      setMsg('Could not reach the server. Please try again shortly.');
+    }
   };
 
   return (
@@ -307,7 +323,15 @@ export default function Film() {
         <div className={styles.top}>
           <a className={styles.brand} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current(0); }} aria-label="qrypto, back to start"><BlockQ size={26} /><span className={styles.brandText}>qrypto</span></a>
           <div className={styles.right}>
-            <Link className={styles.wallet} href="/check">Wallet check</Link>
+            <Link className={styles.wallet} href="/check">
+              <svg className={styles.walletIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+              </svg>
+              Wallet check
+              <span className={styles.walletBadge}>Free</span>
+            </Link>
             <a className={styles.cta} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current('last'); }}><b>JOIN THE WAITLIST</b><i>&rarr;</i></a>
             <button className={styles.menu} aria-label="Open menu" onClick={() => setNavOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="5" height="5" /><rect x="9" width="5" height="5" /><rect y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
