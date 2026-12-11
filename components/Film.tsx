@@ -32,7 +32,6 @@ export default function Film() {
   const [navOpen, setNavOpen] = useState(false);
   const [reduce, setReduce] = useState(false);
   const [msg, setMsg] = useState('');
-  const [soundOn, setSoundOn] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLDivElement>(null);
@@ -49,37 +48,6 @@ export default function Film() {
   const countRef = useRef<HTMLDivElement>(null);
   const loadRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<(j: number | 'last') => void>(() => {});
-  const soundOnRef = useRef(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-
-  /* A soft two-note chime, synthesized rather than loaded from a file so there's
-     no audio asset to license or ship — just a couple of short sine tones. */
-  const playChapterChime = () => {
-    const ctx = audioCtxRef.current;
-    if (!soundOnRef.current || !ctx) return;
-    const now = ctx.currentTime;
-    [392, 587.33].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const t0 = now + i * 0.09;
-      gain.gain.setValueAtTime(0, t0);
-      gain.gain.linearRampToValueAtTime(0.08, t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + 0.55);
-    });
-  };
-
-  const toggleSound = () => {
-    if (!audioCtxRef.current) audioCtxRef.current = new AudioContext();
-    audioCtxRef.current.resume();
-    const next = !soundOnRef.current;
-    soundOnRef.current = next;
-    setSoundOn(next);
-  };
 
   useEffect(() => {
     setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -173,7 +141,7 @@ export default function Film() {
     const frameBase = () => { BASE = innerWidth > 700 ? 'translate(-50%,-50%) translate(4.5%,0) scale(1.1)' : 'translate(-50%,-50%)'; };
     frameBase();
 
-    let shown = -1, lastDraw = '', lastCh = S[0].ch;
+    let shown = -1, lastDraw = '';
     const draw = (img: HTMLImageElement | undefined, key: string, f?: number) => {
       if (!img || !img.complete || !img.naturalWidth) return;
       if (key === lastDraw && !dirty) return;
@@ -239,7 +207,6 @@ export default function Film() {
         shown = hs;
         const hsScene = S[hs];
         const last = hs === N - 1;
-        if (hsScene.ch !== lastCh) { lastCh = hsScene.ch; playChapterChime(); }
         if (chapRef.current) chapRef.current.textContent = `CH. ${hsScene.ch + 1} · ${CHAPTERS[hsScene.ch]}`;
         if (timeRef.current) timeRef.current.textContent = hsScene.time;
         if (countRef.current) countRef.current.textContent = `${String(hs + 1).padStart(2, '0')} / ${N}`;
@@ -366,23 +333,6 @@ export default function Film() {
               <span className={styles.walletBadge}>Free</span>
             </Link>
             <a className={styles.cta} href="#" onClick={(e) => { e.preventDefault(); jumpRef.current('last'); }}><b>JOIN THE WAITLIST</b><i>&rarr;</i></a>
-            {!reduce && (
-              <button className={styles.menu} aria-label={soundOn ? 'Mute chapter sounds' : 'Unmute chapter sounds'} aria-pressed={soundOn} onClick={toggleSound}>
-                {soundOn ? (
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </svg>
-                ) : (
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
-                  </svg>
-                )}
-              </button>
-            )}
             <button className={styles.menu} aria-label="Open menu" onClick={() => setNavOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="5" height="5" /><rect x="9" width="5" height="5" /><rect y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
             </button>
